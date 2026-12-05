@@ -15,6 +15,28 @@ services:
         ipv4_address: 172.22.0.6
     restart: unless-stopped
 
+  # Delingslenker for filer, nås utenfra via nginx på /share/. Opplasting krever
+  # innlogging; nedlasting kan få passord per fil.
+  gokapi:
+    container_name: gokapi
+    image: f0rc3/gokapi:v2.2.4
+    cpuset: "8-15"
+    environment:
+      TZ: Europe/Oslo
+      # nginx ligger på proxy-nettet; stol på X-Forwarded-For derfra
+      GOKAPI_TRUSTED_PROXIES: 172.24.0.0/24
+    volumes:
+      - /opt/homeserver/gokapi/config:/app/config
+      - /mnt/storage/gokapi:/app/data
+    ports:
+      # LAN-tilgang; førstegangsoppsett gjøres på http://192.168.1.39:53842/setup
+      - "53842:53842"
+    networks:
+      - proxy
+    restart: unless-stopped
+
 networks:
   net-files:
+    external: true
+  proxy:
     external: true
