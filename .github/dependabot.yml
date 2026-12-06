@@ -141,6 +141,11 @@ updates:
       docker-images:
         patterns:
           - "*"
+    # Ny Postgres-major (14 → 16) krever pg_upgrade; PG16 nekter å starte på
+    # PG14-data. Uten dette havner hoppet i samme gruppe-PR som server/ML.
+    ignore:
+      - dependency-name: "*immich-app/postgres"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "terraform"
     directory: "/terraform"
