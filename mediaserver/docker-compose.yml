@@ -18,6 +18,7 @@ services:
       - TZ=Europe/Oslo
     ports:
       - 8081:8080   # qBittorrent web-UI
+      - 5030:5030   # slskd web-UI
     networks:
       net-media:
         ipv4_address: 172.21.0.12
@@ -40,6 +41,37 @@ services:
       depends_on:
         - gluetun
       restart: unless-stopped
+
+  # Soulseek-klient for Lidarr (via Tubifarry-pluginen). Går gjennom Mullvad
+  # som qbittorrent; Mullvad har ikke port forwarding, så innkommende
+  # tilkoblinger fra andre brukere virker ikke.
+  slskd:
+    profiles: ["mediaserver"]
+    image: slskd/slskd:0.26.2
+    container_name: slskd
+    cpuset: "8-15"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Europe/Oslo
+      - SLSKD_SLSK_USERNAME=${SLSK_USERNAME}
+      - SLSKD_SLSK_PASSWORD=${SLSK_PASSWORD}
+      - SLSKD_USERNAME=${SLSK_WEB_USERNAME}
+      - SLSKD_PASSWORD=${SLSK_WEB_PASSWORD}
+      # = /mnt/storage/media/downloads/soulseek, i lidarr /media/downloads/soulseek
+      - SLSKD_DOWNLOADS_DIR=/downloads/soulseek
+      - SLSKD_INCOMPLETE_DIR=/downloads/soulseek/incomplete
+      - SLSKD_SHARED_DIR=/music
+      # API-nøkkel til Tubifarry legges inn i slskd.yml via web-UI-et
+      - SLSKD_REMOTE_CONFIGURATION=true
+    volumes:
+      - /opt/homeserver/slskd:/app
+      - /mnt/storage/media/downloads:/downloads
+      - /mnt/storage/media/music:/music:ro
+    network_mode: "service:gluetun"
+    depends_on:
+      - gluetun
+    restart: unless-stopped
 
   byparr:
     profiles: ["mediaserver"]
@@ -188,6 +220,33 @@ services:
         ipv4_address: 172.21.0.18
     restart: unless-stopped
 
+  # Felles søk/forespørsler for filmer (radarr) og serier (sonarr);
+  # logg inn med Jellyfin-kontoen.
+  seerr:
+    profiles: ["mediaserver"]
+    image: ghcr.io/seerr-team/seerr:v3.5.2
+    container_name: seerr
+    cpuset: "8-15"
+    init: true
+    environment:
+      - TZ=Europe/Oslo
+    dns:
+      - 1.1.1.1
+      - 8.8.8.8
+    volumes:
+      # Navngitt volum: imaget kjører som uid 1000 (node), og en bind-mount
+      # som docker oppretter blir eid av root.
+      - seerr-config:/app/config
+    ports:
+      - 5055:5055
+    networks:
+      net-media:
+        ipv4_address: 172.21.0.20
+    restart: unless-stopped
+
 networks:
   net-media:
     external: true
+
+volumes:
+  seerr-config:
