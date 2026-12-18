@@ -18,6 +18,9 @@ services:
       cd.doco.deployment.autostart: "false"
     environment:
       - SERVER_NAME=Enshrouded server
+      # Velg verden: ha nøyaktig én linje aktiv (tom mappe = ny verden)
+      # - SERVER_SAVE_DIR=./savegame    # gammel verden
+      - SERVER_SAVE_DIR=./savegame-2    # ny verden (des 2026)
       - UPDATE_CRON=*/30 * * * *
       - TZ=Europe/Oslo
       - RESTART_CRON=0 6 * * * 
