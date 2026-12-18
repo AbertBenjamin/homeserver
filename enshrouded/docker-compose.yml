@@ -22,6 +22,7 @@ services:
       # - SERVER_SAVE_DIR=./savegame    # gammel verden
       - SERVER_SAVE_DIR=./savegame-2    # ny verden (des 2026)
       - UPDATE_CRON=*/30 * * * *
+      - UPDATE_CHECK_PLAYERS=true   # ikke oppdater mens noen er pålogget
       - TZ=Europe/Oslo
       - RESTART_CRON=0 6 * * * 
       - PUID=4711
