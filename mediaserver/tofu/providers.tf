@@ -31,6 +31,11 @@ provider "radarr" {
   api_key = var.radarr_api_key
 }
 
+provider "lidarr" {
+  url     = "http://lidarr:8686"
+  api_key = var.lidarr_api_key
+}
+
 variable "lidarr_api_key" {
   type      = string
   sensitive = true

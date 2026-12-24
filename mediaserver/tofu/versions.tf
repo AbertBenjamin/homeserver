@@ -25,6 +25,10 @@ terraform {
       source  = "devopsarr/radarr"
       version = "2.6.0"
     }
+    lidarr = {
+      source  = "devopsarr/lidarr"
+      version = "1.13.0"
+    }
   }
 
   # State ligger på serveren (/opt/homeserver/arr-config), montert på /data
