@@ -1,0 +1,47 @@
+{
+  "settings": {
+    "general": {
+      "use_sonarr": true,
+      "use_radarr": true,
+      "enabled_providers": ["embeddedsubtitles", "opensubtitlescom", "gestdown", "yifysubtitles"],
+      "serie_default_enabled": true,
+      "serie_default_profile": 1,
+      "movie_default_enabled": true,
+      "movie_default_profile": 1
+    },
+    "sonarr": {
+      "ip": "sonarr",
+      "port": 8989,
+      "base_url": "",
+      "ssl": false
+    },
+    "radarr": {
+      "ip": "radarr",
+      "port": 7878,
+      "base_url": "",
+      "ssl": false
+    },
+    "opensubtitlescom": {
+      "include_ai_translated": true,
+      "include_machine_translated": false,
+      "use_hash": true
+    }
+  },
+  "languages_enabled": ["no", "en"],
+  "profiles": [
+    {
+      "profileId": 1,
+      "name": "Norsk + engelsk",
+      "cutoff": null,
+      "profileType": "basic",
+      "items": [
+        {"id": 1, "language": "no", "audio_exclude": "False", "audio_only_include": "False", "hi": "False", "forced": "False"},
+        {"id": 2, "language": "en", "audio_exclude": "False", "audio_only_include": "False", "hi": "False", "forced": "False"}
+      ],
+      "mustContain": [],
+      "mustNotContain": [],
+      "originalFormat": 0,
+      "tag": null
+    }
+  ]
+}

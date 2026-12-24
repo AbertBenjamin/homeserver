@@ -21,11 +21,60 @@ apply_qbittorrent() {
   fi
 }
 
+# Bazarr: bazarr.json er ønsket tilstand. I motsetning til qbittorrent må vi
+# sammenligne først — Bazarr kobler fra og til sonarr/radarr (SignalR) ved
+# hver lagring, også når ingenting er endret. Bare nøklene i fila styres;
+# OpenSubtitles-brukernavn/-passord settes i UI-et. sonarr/radarr-nøklene
+# fylles inn fra miljøet.
+apply_bazarr() {
+  if ! command -v jq >/dev/null; then
+    echo "$(date -Iseconds) bazarr hoppet over (mangler jq)"
+    return
+  fi
+  h="X-API-KEY: $BAZARR_API_KEY"
+  u=http://bazarr:6767/api/system
+  want=$(jq --arg s "$TF_VAR_sonarr_api_key" --arg r "$TF_VAR_radarr_api_key" \
+    '.settings.sonarr.apikey = $s | .settings.radarr.apikey = $r' /work/bazarr.json) &&
+    settings=$(wget -qO- --header "$h" $u/settings) &&
+    langs=$(wget -qO- --header "$h" $u/languages) &&
+    profiles=$(wget -qO- --header "$h" $u/languages/profiles) || {
+    echo "$(date -Iseconds) bazarr feilet (lesing)"
+    return
+  }
+
+  same=$(jq -n --argjson w "$want" --argjson s "$settings" --argjson l "$langs" --argjson p "$profiles" '
+    ([$w.settings | to_entries[] | .key as $sec | .value | to_entries[]
+      | $s[$sec][.key] == .value] | all)
+    and (([$l[] | select(.enabled) | .code2] | sort) == ($w.languages_enabled | sort))
+    and ($p == $w.profiles)')
+  if [ "$same" = true ]; then
+    echo "$(date -Iseconds) bazarr uendret"
+    return
+  fi
+
+  body=$(jq -rn --argjson w "$want" '[
+    ($w.settings | to_entries[] | .key as $sec | .value | to_entries[] | .key as $k
+      | (.value | if type == "array" then .[] else . end)
+      | "settings-\($sec)-\($k)=\(tostring | @uri)"),
+    ($w.languages_enabled[] | "languages-enabled=\(@uri)"),
+    "languages-profiles=\($w.profiles | tojson | @uri)"
+  ] | join("&")')
+  if wget -q -O /dev/null --header "$h" --post-data "$body" $u/settings; then
+    echo "$(date -Iseconds) bazarr oppdatert"
+  else
+    echo "$(date -Iseconds) bazarr feilet (lagring)"
+  fi
+}
+
+# jq trengs for bazarr; imaget har det ikke
+apk add --no-cache -q jq || echo "kunne ikke installere jq"
+
 tofu init -input=false -lockfile=readonly || exit 1
 
 while true; do
   echo "$(date -Iseconds) apply"
   tofu apply -auto-approve -input=false -compact-warnings || echo "$(date -Iseconds) apply feilet"
   apply_qbittorrent
+  apply_bazarr
   sleep "${RECONCILE_INTERVAL:-900}"
 done
