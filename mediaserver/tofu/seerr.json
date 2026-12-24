@@ -1,0 +1,52 @@
+{
+  "sonarr": [
+    {
+      "name": "sonarr",
+      "hostname": "sonarr",
+      "port": 8989,
+      "useSsl": false,
+      "baseUrl": "",
+      "activeProfileId": 4,
+      "activeProfileName": "HD-1080p",
+      "activeDirectory": "/media/tv",
+      "animeSeriesType": "anime",
+      "activeAnimeProfileId": 4,
+      "activeAnimeProfileName": "HD-1080p",
+      "tags": [],
+      "animeTags": [],
+      "is4k": false,
+      "isDefault": true,
+      "enableSeasonFolders": false,
+      "syncEnabled": true,
+      "preventSearch": false,
+      "tagRequests": true,
+      "monitorNewItems": "all"
+    }
+  ],
+  "radarr": [
+    {
+      "name": "radarr",
+      "hostname": "radarr",
+      "port": 7878,
+      "useSsl": false,
+      "baseUrl": "",
+      "activeProfileId": 4,
+      "activeProfileName": "HD-1080p",
+      "activeDirectory": "/media/movies",
+      "minimumAvailability": "released",
+      "tags": [],
+      "is4k": false,
+      "isDefault": false,
+      "syncEnabled": true,
+      "preventSearch": false,
+      "tagRequests": true
+    }
+  ],
+  "jellyfin": {
+    "ip": "192.168.1.39",
+    "port": 8096,
+    "useSsl": false,
+    "urlBase": "/jellyfin",
+    "externalHostname": ""
+  }
+}
