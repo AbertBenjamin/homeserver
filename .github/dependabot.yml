@@ -164,6 +164,21 @@ updates:
       - dependency-name: "dmacvicar/libvirt"
         versions: [">= 0.9"]
 
+  # devopsarr-providerne for arr-config. Oppdater også .terraform.lock.hcl
+  # hvis dependabot ikke gjør det (tofu providers lock).
+  - package-ecosystem: "terraform"
+    directory: "/mediaserver/tofu"
+    schedule:
+      interval: "weekly"
+      day: "sunday"
+      time: "03:00"
+    labels:
+      - "dependencies"
+      - "terraform"
+    commit-message:
+      prefix: "chore"
+      include: "scope"
+
   # GitHub Actions workflows
   - package-ecosystem: "github-actions"
     directory: "/"

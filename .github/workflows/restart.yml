@@ -23,6 +23,7 @@ on:
           - radarr
           - lidarr
           - bazarr
+          - arr-config
           - jellyfin
           - enshrouded-server
           - runescape-dragonwilds

@@ -278,6 +278,39 @@ services:
         ipv4_address: 172.21.0.20
     restart: unless-stopped
 
+  # GitOps for innstillingene inne i *arr-appene: kjører `tofu apply` mot
+  # ./tofu ved oppstart og hvert kvarter (ruller tilbake endringer gjort i
+  # UI-et). doco-cd rekreerer containeren når filene i ./tofu endres.
+  # Se tofu/versions.tf for hvem som eier hva.
+  arr-config:
+    profiles: ["mediaserver"]
+    image: ghcr.io/opentofu/opentofu:1.13.13
+    container_name: arr-config
+    cpuset: "8-15"
+    working_dir: /work
+    entrypoint: ["/bin/sh", "/work/reconcile.sh"]
+    environment:
+      - TZ=Europe/Oslo
+      - TF_IN_AUTOMATION=1
+      # Provider-cache utenfor /work, som er read-only
+      - TF_DATA_DIR=/data/.terraform
+      - RECONCILE_INTERVAL=900
+      - TF_VAR_prowlarr_api_key=${PROWLARR_API_KEY:?mangler i .env}
+      - TF_VAR_sonarr_api_key=${SONARR_API_KEY:?mangler i .env}
+      - TF_VAR_radarr_api_key=${RADARR_API_KEY:?mangler i .env}
+    volumes:
+      - ./tofu:/work:ro
+      # State + provider-cache
+      - /opt/homeserver/arr-config:/data
+    depends_on:
+      - prowlarr
+      - sonarr
+      - radarr
+    networks:
+      net-media:
+        ipv4_address: 172.21.0.22
+    restart: unless-stopped
+
 networks:
   net-media:
     external: true
