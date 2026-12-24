@@ -10,11 +10,18 @@ services:
     devices:
       - /dev/net/tun:/dev/net/tun
     environment:
-      - VPN_SERVICE_PROVIDER=mullvad
+      - VPN_SERVICE_PROVIDER=airvpn
       - VPN_TYPE=wireguard
-      - WIREGUARD_PRIVATE_KEY=${WIREGUARD_PRIVATE_KEY}
-      - WIREGUARD_ADDRESSES=${WIREGUARD_ADDRESSES}
-      - SERVER_CITIES=Gothenburg
+      # Fra AirVPN Config Generator (samme for alle servere på enheten)
+      - WIREGUARD_PRIVATE_KEY=${WIREGUARD_PRIVATE_KEY:?mangler i .env}
+      - WIREGUARD_PRESHARED_KEY=${WIREGUARD_PRESHARED_KEY:?mangler i .env}
+      - WIREGUARD_ADDRESSES=${WIREGUARD_ADDRESSES:?mangler i .env}
+      # Gluetun velger en av AirVPN-serverne i landet selv
+      - SERVER_COUNTRIES=Sweden
+      # Videresendte porter fra AirVPN (Client Area → Ports):
+      #   26631 qbittorrent (listen_port i tofu/qbittorrent.json)
+      #   48230 slskd (SLSKD_SLSK_LISTEN_PORT under)
+      - FIREWALL_VPN_INPUT_PORTS=26631,48230
       - TZ=Europe/Oslo
     ports:
       - 8081:8080   # qBittorrent web-UI
@@ -42,9 +49,8 @@ services:
         - gluetun
       restart: unless-stopped
 
-  # Soulseek-klient for Lidarr (via Tubifarry-pluginen). Går gjennom Mullvad
-  # som qbittorrent; Mullvad har ikke port forwarding, så innkommende
-  # tilkoblinger fra andre brukere virker ikke.
+  # Soulseek-klient for Lidarr (via Tubifarry-pluginen). Går gjennom AirVPN
+  # som qbittorrent, med videresendt port 48230 for innkommende tilkoblinger.
   slskd:
     profiles: ["mediaserver"]
     image: slskd/slskd:0.26.2
@@ -62,6 +68,8 @@ services:
       - SLSKD_DOWNLOADS_DIR=/downloads/soulseek
       - SLSKD_INCOMPLETE_DIR=/downloads/soulseek/incomplete
       - SLSKD_SHARED_DIR=/music
+      # Videresendt port fra AirVPN (åpnet i gluetun sin brannmur)
+      - SLSKD_SLSK_LISTEN_PORT=48230
       # API-nøkkel til Tubifarry legges inn i slskd.yml via web-UI-et
       - SLSKD_REMOTE_CONFIGURATION=true
     volumes:
