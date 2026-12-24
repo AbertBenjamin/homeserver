@@ -189,6 +189,31 @@ services:
         ipv4_address: 172.21.0.17
     restart: unless-stopped
 
+  # Henter undertekster for alt sonarr og radarr har. Kobles til dem i
+  # web-UI-et (http://sonarr:8989 og http://radarr:7878 + API-nøkler).
+  bazarr:
+    profiles: ["mediaserver"]
+    image: linuxserver/bazarr:v1.6.3-ls378
+    container_name: bazarr
+    cpuset: "8-15"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Europe/Oslo
+    dns:
+      - 1.1.1.1
+      - 8.8.8.8
+    volumes:
+      - /opt/homeserver/bazarr:/config
+      # Samme sti som i sonarr/radarr, så ingen path mapping trengs
+      - /mnt/storage/media:/media
+    ports:
+      - 6767:6767
+    networks:
+      net-media:
+        ipv4_address: 172.21.0.21
+    restart: unless-stopped
+
   jellyfin:
     profiles: ["mediaserver"]
     image: linuxserver/jellyfin:10.11.8ubu2404-ls30
