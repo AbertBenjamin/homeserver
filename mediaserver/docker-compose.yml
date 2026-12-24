@@ -300,6 +300,7 @@ services:
       - TF_VAR_radarr_api_key=${RADARR_API_KEY:?mangler i .env}
       - TF_VAR_lidarr_api_key=${LIDARR_API_KEY:?mangler i .env}
       - BAZARR_API_KEY=${BAZARR_API_KEY:?mangler i .env}
+      - SEERR_API_KEY=${SEERR_API_KEY:?mangler i .env}
     volumes:
       - ./tofu:/work:ro
       # State + provider-cache
@@ -310,6 +311,7 @@ services:
       - radarr
       - gluetun   # qbittorrent nås via gluetun:8080
       - bazarr
+      - seerr
     networks:
       net-media:
         # Fast: qbittorrent slipper inn denne IP-en uten passord

@@ -66,8 +66,53 @@ apply_bazarr() {
   fi
 }
 
-# jq trengs for bazarr; imaget har det ikke
-apk add --no-cache -q jq || echo "kunne ikke installere jq"
+# Seerr: seerr.json er ønsket tilstand for sonarr-/radarr-serverne (matchet
+# på navn) og jellyfin-tilkoblingen. Sammenligner først og oppdaterer bare
+# ved avvik; felt som ikke står i fila (f.eks. jellyfin-bibliotekene og
+# jellyfin sin API-nøkkel) beholdes. Servere som mangler i seerr opprettes.
+# Seerr avviser skrivebeskyttede felt: id (sonarr/radarr), name og libraries
+# (jellyfin) fjernes fra det som sendes.
+apply_seerr() {
+  if ! command -v jq >/dev/null || ! command -v curl >/dev/null; then
+    echo "$(date -Iseconds) seerr hoppet over (mangler jq/curl)"
+    return
+  fi
+  c="curl -sf -m 30 -H X-Api-Key:$SEERR_API_KEY -H Content-Type:application/json"
+  u=http://seerr:5055/api/v1/settings
+  status=uendret
+
+  for t in sonarr radarr; do
+    if [ $t = sonarr ]; then k=$TF_VAR_sonarr_api_key; else k=$TF_VAR_radarr_api_key; fi
+    cur=$($c $u/$t) || { echo "$(date -Iseconds) seerr feilet (lesing $t)"; return; }
+    # Én linje per server som må opprettes eller oppdateres: "<id|ny> <json>"
+    todo=$(jq -c --arg k "$k" --arg t $t --argjson cur "$cur" '.[$t][] as $d
+      | ([$cur[] | select(.name == $d.name)] | first) as $c
+      | if $c == null then "ny \($d + {apiKey: $k} | tojson)"
+        elif ([$d | to_entries[] | $c[.key] == .value] | all) and $c.apiKey == $k then empty
+        else "\($c.id) \($c + $d + {apiKey: $k} | del(.id) | tojson)" end' /work/seerr.json | jq -r .)
+    [ -z "$todo" ] && continue
+    echo "$todo" | while read -r id body; do
+      if [ "$id" = ny ]; then
+        $c -X POST -d "$body" $u/$t >/dev/null || echo "$(date -Iseconds) seerr feilet (opprett $t)"
+      else
+        $c -X PUT -d "$body" $u/$t/$id >/dev/null || echo "$(date -Iseconds) seerr feilet (oppdater $t $id)"
+      fi
+    done
+    status=oppdatert
+  done
+
+  cur=$($c $u/jellyfin) || { echo "$(date -Iseconds) seerr feilet (lesing jellyfin)"; return; }
+  body=$(jq -c --argjson cur "$cur" '.jellyfin as $d
+    | if ([$d | to_entries[] | $cur[.key] == .value] | all) then empty else $cur + $d | del(.name, .libraries) end' /work/seerr.json)
+  if [ -n "$body" ]; then
+    $c -X POST -d "$body" $u/jellyfin >/dev/null || echo "$(date -Iseconds) seerr feilet (oppdater jellyfin)"
+    status=oppdatert
+  fi
+  echo "$(date -Iseconds) seerr $status"
+}
+
+# jq (bazarr, seerr) og curl (seerr trenger PUT) finnes ikke i imaget
+apk add --no-cache -q jq curl || echo "kunne ikke installere jq/curl"
 
 tofu init -input=false -lockfile=readonly || exit 1
 
@@ -76,5 +121,6 @@ while true; do
   tofu apply -auto-approve -input=false -compact-warnings || echo "$(date -Iseconds) apply feilet"
   apply_qbittorrent
   apply_bazarr
+  apply_seerr
   sleep "${RECONCILE_INTERVAL:-900}"
 done
