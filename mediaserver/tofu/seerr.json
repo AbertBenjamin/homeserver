@@ -36,14 +36,14 @@
       "minimumAvailability": "released",
       "tags": [],
       "is4k": false,
-      "isDefault": false,
+      "isDefault": true,
       "syncEnabled": true,
       "preventSearch": false,
       "tagRequests": true
     }
   ],
   "jellyfin": {
-    "ip": "192.168.1.39",
+    "ip": "jellyfin",
     "port": 8096,
     "useSsl": false,
     "urlBase": "/jellyfin",
