@@ -61,7 +61,7 @@ resource "radarr_media_management" "this" {
   delete_empty_folders                        = false
   minimum_free_space_when_importing           = 100
   skip_free_space_check_when_importing        = false
-  recycle_bin                                 = ""
+  recycle_bin                                 = "/media/.recycle/movies" # erstattede filer, slettes etter recycle_bin_cleanup_days
   recycle_bin_cleanup_days                    = 7
   set_permissions_linux                       = false
   chmod_folder                                = "755"
