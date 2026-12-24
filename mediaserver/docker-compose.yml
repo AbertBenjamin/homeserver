@@ -261,6 +261,9 @@ services:
     init: true
     environment:
       - TZ=Europe/Oslo
+      # Fast API-nøkkel. Merk: i motsetning til *arr skriver seerr den inn i
+      # settings.json, så den blir værende selv om variabelen fjernes.
+      - API_KEY=${SEERR_API_KEY:?mangler i .env}
     dns:
       - 1.1.1.1
       - 8.8.8.8
