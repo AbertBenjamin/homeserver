@@ -108,6 +108,9 @@ services:
       - PUID=1000
       - PGID=1000
       - TZ=Europe/Oslo
+      # Fast API-nøkkel fra sops-.env (overstyrer config.xml). :? gjør at
+      # deployen feiler hvis den mangler, i stedet for å sette en tom nøkkel.
+      - PROWLARR__AUTH__APIKEY=${PROWLARR_API_KEY:?mangler i .env}
     dns:
       - 1.1.1.1
       - 8.8.8.8
@@ -129,6 +132,7 @@ services:
       - PUID=1000
       - PGID=1000
       - TZ=Europe/Oslo
+      - SONARR__AUTH__APIKEY=${SONARR_API_KEY:?mangler i .env}
     dns:
       - 1.1.1.1
       - 8.8.8.8
@@ -152,6 +156,7 @@ services:
       - PUID=1000
       - PGID=1000
       - TZ=Europe/Oslo
+      - RADARR__AUTH__APIKEY=${RADARR_API_KEY:?mangler i .env}
     dns:
       - 1.1.1.1
       - 8.8.8.8
@@ -175,6 +180,7 @@ services:
       - PUID=1000
       - PGID=1000
       - TZ=Europe/Oslo
+      - LIDARR__AUTH__APIKEY=${LIDARR_API_KEY:?mangler i .env}
     dns:
       - 1.1.1.1
       - 8.8.8.8
