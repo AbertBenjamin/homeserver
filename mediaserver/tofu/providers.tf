@@ -30,3 +30,8 @@ provider "radarr" {
   url     = "http://radarr:7878"
   api_key = var.radarr_api_key
 }
+
+variable "lidarr_api_key" {
+  type      = string
+  sensitive = true
+}

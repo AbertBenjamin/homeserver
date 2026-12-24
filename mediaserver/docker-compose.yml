@@ -298,6 +298,7 @@ services:
       - TF_VAR_prowlarr_api_key=${PROWLARR_API_KEY:?mangler i .env}
       - TF_VAR_sonarr_api_key=${SONARR_API_KEY:?mangler i .env}
       - TF_VAR_radarr_api_key=${RADARR_API_KEY:?mangler i .env}
+      - TF_VAR_lidarr_api_key=${LIDARR_API_KEY:?mangler i .env}
     volumes:
       - ./tofu:/work:ro
       # State + provider-cache
