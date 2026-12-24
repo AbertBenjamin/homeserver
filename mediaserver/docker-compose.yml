@@ -278,6 +278,34 @@ services:
         ipv4_address: 172.21.0.20
     restart: unless-stopped
 
+  # Kvalitetsprofiler og custom formats fra TRaSH Guides til sonarr/radarr.
+  # Synker daglig ved midnatt; doco-cd rekreerer containeren (og den laster
+  # konfigen på nytt) når recyclarr/recyclarr.yml endres.
+  recyclarr:
+    profiles: ["mediaserver"]
+    image: ghcr.io/recyclarr/recyclarr:9.2.0
+    container_name: recyclarr
+    cpuset: "8-15"
+    environment:
+      - TZ=Europe/Oslo
+      # Serverens egen nøkkel (CLI-et i containeren bruker den mot serveren).
+      # Lag med: openssl rand -hex 32
+      - RECYCLARR_API_KEY=${RECYCLARR_API_KEY:?mangler i .env}
+      - SONARR_API_KEY=${SONARR_API_KEY:?mangler i .env}
+      - RADARR_API_KEY=${RADARR_API_KEY:?mangler i .env}
+    volumes:
+      # Navngitt volum: imaget kjører som uid 1000, og en bind-mount som
+      # docker oppretter blir eid av root (samme som seerr)
+      - recyclarr-config:/config
+      - ./recyclarr/recyclarr.yml:/config/configs/recyclarr.yml:ro
+    depends_on:
+      - sonarr
+      - radarr
+    networks:
+      net-media:
+        ipv4_address: 172.21.0.23
+    restart: unless-stopped
+
   # GitOps for innstillingene inne i *arr-appene: kjører `tofu apply` mot
   # ./tofu ved oppstart og hvert kvarter (ruller tilbake endringer gjort i
   # UI-et). doco-cd rekreerer containeren når filene i ./tofu endres.
@@ -324,3 +352,4 @@ networks:
 
 volumes:
   seerr-config:
+  recyclarr-config:

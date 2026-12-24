@@ -65,7 +65,7 @@ resource "sonarr_media_management" "this" {
   delete_empty_folders        = false
   minimum_free_space          = 100
   skip_free_space_check       = false
-  recycle_bin_path            = ""
+  recycle_bin_path            = "/media/.recycle/tv" # erstattede filer, slettes etter recycle_bin_days
   recycle_bin_days            = 7
   set_permissions             = false
   chmod_folder                = "755"
