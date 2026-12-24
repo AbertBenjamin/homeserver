@@ -306,8 +306,10 @@ services:
       - prowlarr
       - sonarr
       - radarr
+      - gluetun   # qbittorrent nås via gluetun:8080
     networks:
       net-media:
+        # Fast: qbittorrent slipper inn denne IP-en uten passord
         ipv4_address: 172.21.0.22
     restart: unless-stopped
 

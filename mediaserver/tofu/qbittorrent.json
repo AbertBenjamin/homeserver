@@ -1,0 +1,10 @@
+{
+  "current_network_interface": "tun0",
+  "bypass_auth_subnet_whitelist_enabled": true,
+  "bypass_auth_subnet_whitelist": "172.21.0.22/32",
+  "upnp": false,
+  "save_path": "/downloads/downloads",
+  "temp_path_enabled": true,
+  "max_seeding_time_enabled": true,
+  "max_seeding_time": 0
+}
