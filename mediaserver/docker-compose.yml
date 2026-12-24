@@ -108,6 +108,9 @@ services:
       - PUID=1000
       - PGID=1000
       - TZ=Europe/Oslo
+      # Fast API-nøkkel fra sops-.env (overstyrer config.xml). :? gjør at
+      # deployen feiler hvis den mangler, i stedet for å sette en tom nøkkel.
+      - PROWLARR__AUTH__APIKEY=${PROWLARR_API_KEY:?mangler i .env}
     dns:
       - 1.1.1.1
       - 8.8.8.8
@@ -129,6 +132,7 @@ services:
       - PUID=1000
       - PGID=1000
       - TZ=Europe/Oslo
+      - SONARR__AUTH__APIKEY=${SONARR_API_KEY:?mangler i .env}
     dns:
       - 1.1.1.1
       - 8.8.8.8
@@ -152,6 +156,7 @@ services:
       - PUID=1000
       - PGID=1000
       - TZ=Europe/Oslo
+      - RADARR__AUTH__APIKEY=${RADARR_API_KEY:?mangler i .env}
     dns:
       - 1.1.1.1
       - 8.8.8.8
@@ -175,6 +180,7 @@ services:
       - PUID=1000
       - PGID=1000
       - TZ=Europe/Oslo
+      - LIDARR__AUTH__APIKEY=${LIDARR_API_KEY:?mangler i .env}
     dns:
       - 1.1.1.1
       - 8.8.8.8
@@ -255,6 +261,9 @@ services:
     init: true
     environment:
       - TZ=Europe/Oslo
+      # Fast API-nøkkel. Merk: i motsetning til *arr skriver seerr den inn i
+      # settings.json, så den blir værende selv om variabelen fjernes.
+      - API_KEY=${SEERR_API_KEY:?mangler i .env}
     dns:
       - 1.1.1.1
       - 8.8.8.8
@@ -267,6 +276,41 @@ services:
     networks:
       net-media:
         ipv4_address: 172.21.0.20
+    restart: unless-stopped
+
+  # GitOps for innstillingene inne i *arr-appene: kjører `tofu apply` mot
+  # ./tofu ved oppstart og hvert kvarter (ruller tilbake endringer gjort i
+  # UI-et). doco-cd rekreerer containeren når filene i ./tofu endres.
+  # Se tofu/versions.tf for hvem som eier hva.
+  arr-config:
+    profiles: ["mediaserver"]
+    image: ghcr.io/opentofu/opentofu:1.13.13
+    container_name: arr-config
+    cpuset: "8-15"
+    working_dir: /work
+    entrypoint: ["/bin/sh", "/work/reconcile.sh"]
+    environment:
+      - TZ=Europe/Oslo
+      - TF_IN_AUTOMATION=1
+      # Provider-cache utenfor /work, som er read-only
+      - TF_DATA_DIR=/data/.terraform
+      - RECONCILE_INTERVAL=900
+      - TF_VAR_prowlarr_api_key=${PROWLARR_API_KEY:?mangler i .env}
+      - TF_VAR_sonarr_api_key=${SONARR_API_KEY:?mangler i .env}
+      - TF_VAR_radarr_api_key=${RADARR_API_KEY:?mangler i .env}
+    volumes:
+      - ./tofu:/work:ro
+      # State + provider-cache
+      - /opt/homeserver/arr-config:/data
+    depends_on:
+      - prowlarr
+      - sonarr
+      - radarr
+      - gluetun   # qbittorrent nås via gluetun:8080
+    networks:
+      net-media:
+        # Fast: qbittorrent slipper inn denne IP-en uten passord
+        ipv4_address: 172.21.0.22
     restart: unless-stopped
 
 networks:
