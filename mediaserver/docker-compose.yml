@@ -45,8 +45,12 @@ services:
         - /opt/homeserver/qbittorrent:/config
         - /mnt/storage/media:/downloads
       network_mode: "service:gluetun"
+      # Vent til VPN-en er oppe, og restart når gluetun restartes (ellers
+      # henger qbittorrent igjen på gluetun sitt gamle nettverk uten nett)
       depends_on:
-        - gluetun
+        gluetun:
+          condition: service_healthy
+          restart: true
       restart: unless-stopped
 
   # Soulseek-klient for Lidarr (via Tubifarry-pluginen). Går gjennom AirVPN
@@ -77,8 +81,11 @@ services:
       - /mnt/storage/media/downloads:/downloads
       - /mnt/storage/media/music:/music:ro
     network_mode: "service:gluetun"
+    # Se qbittorrent
     depends_on:
-      - gluetun
+      gluetun:
+        condition: service_healthy
+        restart: true
     restart: unless-stopped
 
   byparr:
