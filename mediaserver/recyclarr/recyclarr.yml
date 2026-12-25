@@ -23,6 +23,11 @@
 #       - trash_id: f8bf8eab4617f12dfdbd16303d8da245 # radarr; sonarr: 158188097a58d7687dee647e04af0da3
 #         select:
 #           - 839bea857ed2c0a8e084f3cbdbd65ecb # x265 (no HDR/DV); sonarr: 9b64dff695c2115facf1b6ea59c9bd07
+#
+# Språk: «Language: Not Original» (-10000) avviser utgivelser der lyden ikke
+# er på originalspråket (f.eks. tysk- eller spanskdubbet), og filer av den
+# typen som allerede ligger i biblioteket byttes ut. Originalspråket hentes
+# fra TMDB/TVDB, så norske og andre ikke-engelske filmer slipper gjennom.
 
 sonarr:
   sonarr:
@@ -38,6 +43,13 @@ sonarr:
         reset_unmatched_scores:
           enabled: true
 
+    custom_formats:
+      - trash_ids:
+          - ae575f95ab639ba5d15f663bf019e3e8 # Language: Not Original
+        assign_scores_to:
+          - name: HD-1080p
+            score: -10000
+
 radarr:
   radarr:
     base_url: http://radarr:7878
@@ -51,3 +63,10 @@ radarr:
         name: HD-1080p
         reset_unmatched_scores:
           enabled: true
+
+    custom_formats:
+      - trash_ids:
+          - d6e9318c875905d6cfb5bee961afcea9 # Language: Not Original
+        assign_scores_to:
+          - name: HD-1080p
+            score: -10000
