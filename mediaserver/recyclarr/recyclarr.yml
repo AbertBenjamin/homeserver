@@ -1,33 +1,4 @@
 # yaml-language-server: $schema=https://schemas.recyclarr.dev/v9/config-schema.json
-#
-# Kvalitetsprofiler fra TRaSH Guides (https://trash-guides.info), synket av
-# recyclarr-containeren daglig ved midnatt og når denne fila endres.
-#
-# `name: HD-1080p` gjør at Recyclarr tar over den eksisterende profilen (ID 4)
-# i stedet for å lage en ny. Alt som bruker den — og Seerr (activeProfileId 4
-# i ../tofu/seerr.json) — får de nye reglene uten å flyttes.
-#
-# Profilene har oppgraderinger på: en bedre utgivelse erstatter den gamle
-# filen, som havner i papirkurven (/media/.recycle, se ../tofu/sonarr.tf og
-# radarr.tf) og slettes etter 7 dager.
-#
-# Custom formats: gruppene guiden synker som standard (bl.a. Golden Rule HD og
-# Unwanted Formats). Justeres under custom_format_groups, se
-# https://recyclarr.dev/guide/cf-groups/
-#
-# Valgt bevisst (des. 2026): full TRaSH-standard, også «x265 (HD)» (x265 i
-# 1080p straffes og byttes gradvis ut med x264) og AV1 som uønsket. Blir
-# disken trang, tillat x265 med denne under radarr/sonarr (Golden Rule HD):
-#   custom_format_groups:
-#     add:
-#       - trash_id: f8bf8eab4617f12dfdbd16303d8da245 # radarr; sonarr: 158188097a58d7687dee647e04af0da3
-#         select:
-#           - 839bea857ed2c0a8e084f3cbdbd65ecb # x265 (no HDR/DV); sonarr: 9b64dff695c2115facf1b6ea59c9bd07
-#
-# Språk: «Language: Not Original» (-10000) avviser utgivelser der lyden ikke
-# er på originalspråket (f.eks. tysk- eller spanskdubbet), og filer av den
-# typen som allerede ligger i biblioteket byttes ut. Originalspråket hentes
-# fra TMDB/TVDB, så norske og andre ikke-engelske filmer slipper gjennom.
 
 sonarr:
   sonarr:
