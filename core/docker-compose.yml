@@ -59,7 +59,8 @@ services:
       - PEERS=10
       - PEERDNS=172.20.0.5
       - INTERNAL_SUBNET=10.13.13.0
-      - ALLOWEDIPS=0.0.0.0/0
+      - ALLOWEDIPS=0.0.0.0/0,::/0
+      - PERSISTENTKEEPALIVE_PEERS=all
     volumes:
       - /home/benjamin/wireguard/config:/config
       - /lib/modules:/lib/modules:ro
