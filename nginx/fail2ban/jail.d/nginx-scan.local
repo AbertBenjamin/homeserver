@@ -1,0 +1,12 @@
+# Skannere som leter etter .env, .git, WordPress, PHP osv. Ingen tjenester her
+# har slike stier, så ett par forsøk holder for å stenge dem ute en dag.
+[nginx-scan]
+enabled = true
+port = http,https
+filter = nginx-scan
+logpath = /var/log/nginx/access.log
+maxretry = 2
+findtime = 600
+bantime = 86400
+chain = DOCKER-USER
+ignoreip = 127.0.0.1/8 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16
