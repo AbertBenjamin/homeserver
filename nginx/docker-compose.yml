@@ -39,7 +39,7 @@ services:
 
   certbot:
     profiles: ["https"]
-    image: certbot/certbot:v5.11.0
+    image: certbot/certbot:v5.12.1
     container_name: certbot
     cpuset: "8-15"
     dns:
