@@ -1,0 +1,3 @@
+[Definition]
+failregex = ^<HOST> -[^"]*"(?:GET|POST|HEAD|PUT|PROPFIND) (?:https?://[^/ ]+)?/(?:[^" ?]*/)?(?:\.env|\.git/|\.aws/|\.ssh/|\.DS_Store|wp-login\.php|wp-admin|wp-includes|wp-content|xmlrpc\.php|phpmyadmin|phpinfo|pma/|cgi-bin/|vendor/phpunit|SDK/webLanguage|boaform|actuator/|HNAP1|owa/|ecp/|autodiscover|\.\./|[^" ?]*\.php\b)
+ignoreregex =
